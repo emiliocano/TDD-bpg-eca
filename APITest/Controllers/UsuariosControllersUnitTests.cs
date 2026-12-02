@@ -1,10 +1,10 @@
-using TDD_bgp_eca.API.Controllers;
+using TDD_bpg_eca.API.Controllers;
 using BackEnd;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Nucleo.Modelos;
+using TPMP_bpg_eca.Nucleo.Modelo;
 
-namespace TDD_bgp_eca.APITest.Controllers;
+namespace TDD_bpg_eca.API.Controllers.Test;
 
 [TestClass]
 public sealed class UsuariosControllerUnitTests
@@ -62,7 +62,7 @@ public sealed class UsuariosControllerUnitTests
 
         nuevoUsuario = new Usuario("pedro@ubu.es", "Juan", "Pérex", "P@ssw0rd");
         // Act
-        respuesta = controller.Post(nuevoUsuario);
+        respuesta = _controller.Post(nuevoUsuario);
 
         // Assert 400 Bad Request
         Assert.IsInstanceOfType(respuesta, typeof(BadRequestResult));   
@@ -79,7 +79,7 @@ public sealed class UsuariosControllerUnitTests
         Usuario nuevoUsuario = null;
 
         // Act
-        IActionResult respuesta = controller.Post(nuevoUsuario);
+        IActionResult respuesta = _controller.Post(nuevoUsuario);
 
         // Assert 400 Bad Request
         Assert.IsInstanceOfType(respuesta, typeof(BadRequestResult));
@@ -97,7 +97,7 @@ public sealed class UsuariosControllerUnitTests
         // Administrador y Tester.
 
         // Act
-        IActionResult respuesta = controller.Get();
+        IActionResult respuesta = _controller.Get();
 
         // Assert 200
         Assert.IsInstanceOfType(respuesta, typeof(OkObjectResult));
@@ -125,7 +125,7 @@ public sealed class UsuariosControllerUnitTests
         int idUsuario = 1;
 
         // Act
-        IActionResult respuesta = controller.Get(idUsuario);
+        IActionResult respuesta = _controller.Get(idUsuario);
 
         // Assert 200
         Assert.IsInstanceOfType(respuesta, typeof(OkObjectResult));
