@@ -8,7 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
+    <ProjectReference Include="..\API\API.csproj" />
+    <ProjectReference Include="..\Nucleo\Nucleo.csproj" />
   </ItemGroup>
 
 </Project>

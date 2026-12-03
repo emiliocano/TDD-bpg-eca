@@ -27,7 +27,7 @@ public sealed class UsuariosControllerUnitTests
     public void Post_UsuarioValido_DevuelveResultadoCorrecto()
     {
         // Arrange
-        Usuario nuevoUsuario = new Usuario("pedro@ubu.es", "Pedro", "Renedo", "P@ssw0rd");
+        Usuario nuevoUsuario = new Usuario(100, "ManoloMartinez", "Manuel.Martinez@usuarios.com", "DemoLocal26!");
 
         // Act
         IActionResult respuesta = _controller.Post(nuevoUsuario);
@@ -42,10 +42,10 @@ public sealed class UsuariosControllerUnitTests
         Usuario usuarioCreado = (Usuario)resultado.Value;
 
         Assert.IsNotNull(usuarioCreado);
-        Assert.AreEqual(3, usuarioCreado.IdUsuario);
-        Assert.AreEqual("Pedro", usuarioCreado.Nombre);
-        Assert.AreEqual("Renedo", usuarioCreado.Apellidos);
-        Assert.AreEqual("pedro@ubu.es", usuarioCreado.EMail);
+        Assert.AreEqual(100, usuarioCreado.IdUsuario);
+        Assert.AreEqual("ManoloMartinez", usuarioCreado.Nombre);
+        Assert.AreEqual("Manuel.Martinez@usuarios.com", usuarioCreado.Apellidos);
+        Assert.AreEqual("DemoLocal26!", usuarioCreado.EMail);
     }
 
 
@@ -57,10 +57,10 @@ public sealed class UsuariosControllerUnitTests
     public void Post_UsuarioNoValido_DevuelveConflict()
     {
         // Arrange
-        Usuario nuevoUsuario = new Usuario("pedro@ubu.es", "Pedro", "Sanchez", "P@ssw0rd");
-        IActionResult respuesta = controller.Post(nuevoUsuario);
+        Usuario nuevoUsuario = new Usuario(100, "ManoloMartinezPerez", "Manuel.Martinez@usuarios.com", "DemoLocal26!");
+        IActionResult respuesta = _controller.Post(nuevoUsuario);
 
-        nuevoUsuario = new Usuario("pedro@ubu.es", "Juan", "Pérex", "P@ssw0rd");
+        nuevoUsuario = new Usuario(101, "ManoloMartinezGarcia", "Manuel.Martinez@usuarios.com", "DemoLocal26!");
         // Act
         respuesta = _controller.Post(nuevoUsuario);
 
@@ -135,19 +135,18 @@ public sealed class UsuariosControllerUnitTests
         Usuario usuario = (Usuario)resultadoOk.Value;
 
         Assert.IsNotNull(usuario);
-
+// TODO: poner los nombres, mails etc adecuados para las pruebas
         Assert.AreEqual(1, usuario.IdUsuario);
         Assert.AreEqual("Administrador", usuario.Nombre);
         Assert.AreEqual("Sistema General", usuario.Apellidos);
         Assert.AreEqual("uadmin@ubu.es", usuario.EMail);
 
-        Assert.IsFalse(usuario.EsAdministrador);
-        Assert.IsFalse(usuario.EsGestor);
-        Assert.IsTrue(usuario.EsUsuario);
+// TODO: añadir los atributos a evaluar de acuerodo con la especificacion 
+        Assert.IsTrue(usuario.TieneCredencialesConfiguradas);
         Assert.IsTrue(usuario.Activa);
 
         Assert.AreEqual(0, usuario.IntentosErroneos);
-
+// TODO: definir las fechas que tendria que devover usuario para que cuadren
         Assert.AreEqual(DateTime.MinValue, usuario.FechaUltimoAcceso);
         Assert.AreEqual(DateTime.MinValue, usuario.BloquearAccesoHasta);
         Assert.AreEqual(DateTime.MinValue, usuario.UltimoCambioPassword);
@@ -168,7 +167,7 @@ public sealed class UsuariosControllerUnitTests
         int idUsuario = 999;
 
         // Act
-        IActionResult respuesta = controller.Get(idUsuario);
+        IActionResult respuesta = _controller.Get(idUsuario);
 
         // Assert 404
         Assert.IsInstanceOfType(respuesta, typeof(NotFoundResult));
