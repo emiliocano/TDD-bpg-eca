@@ -9,6 +9,7 @@ namespace BackEnd
         private readonly Dictionary<int, Proyecto> _proyectos;
         private readonly List<EntradaLog> _logs;
         // La aplicación comparte esta instancia entre peticiones.
+        private readonly Dictionary<(int IdProyecto, int IdUsuario), int> _asignaciones = new();
         private readonly object _sincronizacion = new();
 
         public Dictionary<int, Usuario> Usuarios
@@ -147,6 +148,7 @@ namespace BackEnd
         {
             lock (_sincronizacion)
             {
+                EliminarAsignaciones(asignacion => asignacion.Key.IdUsuario == idUsuario);
                 return _usuarios.Remove(idUsuario, out var usuario) ? usuario : null;
             }
         }
@@ -217,6 +219,7 @@ namespace BackEnd
         {
             lock (_sincronizacion)
             {
+                EliminarAsignaciones(asignacion => asignacion.Value == idRol);
                 return _roles.Remove(idRol, out var rol) ? rol : null;
             }
         }
@@ -239,6 +242,7 @@ namespace BackEnd
         {
             lock (_sincronizacion)
             {
+                EliminarAsignaciones(asignacion => asignacion.Key.IdProyecto == idProyecto);
                 return _proyectos.Remove(idProyecto, out var proyecto) ? proyecto : null;
             }
         }
@@ -280,6 +284,36 @@ namespace BackEnd
         }
         #endregion Proyecto
 
+        public ResultadoAsignacion AsignarUsuarioAProyecto(
+    int idProyecto, int idUsuario, int idRol)
+        {
+            lock (_sincronizacion)
+            {
+                if (!_proyectos.ContainsKey(idProyecto) ||
+                    !_usuarios.ContainsKey(idUsuario) ||
+                    !_roles.ContainsKey(idRol))
+                {
+                    return ResultadoAsignacion.ReferenciaInexistente;
+                }
+
+                if (!_asignaciones.TryAdd((idProyecto, idUsuario), idRol))
+                {
+                    return ResultadoAsignacion.UsuarioYaAsignado;
+                }
+
+                return ResultadoAsignacion.Creada;
+            }
+        }
+
+        private void EliminarAsignaciones(
+            Func<KeyValuePair<(int IdProyecto, int IdUsuario), int>, bool> coincide)
+        {
+            foreach (var asignacion in _asignaciones.Where(coincide).ToArray())
+            {
+                _asignaciones.Remove(asignacion.Key);
+            }
+        }
+
         public int LimpiarLog()
         {
             lock (_sincronizacion)
@@ -297,7 +331,7 @@ namespace BackEnd
                 _usuarios.Clear();
                 _roles.Clear();
                 _proyectos.Clear();
-
+                _asignaciones.Clear();
 
                 // El primer elemento de cada tipo recibirá el identificador 1
                 SiguienteIdUsuario = 1;
