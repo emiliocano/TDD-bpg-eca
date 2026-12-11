@@ -47,4 +47,64 @@ public sealed class UsuariosDeProyectoControllerTests
 
         Assert.IsInstanceOfType<BadRequestResult>(respuesta);
     }
+
+    [TestMethod]
+    public void AsignarUsuario_DatosValidos_DevuelveCreated()
+    {
+        var controlador = new UsuariosDeProyectoController(new Datos());
+        var solicitud = new SolicitudAsignarUsuario(1, 1);
+
+        var respuesta = controlador.AsignarUsuario(1, solicitud);
+
+        Assert.IsInstanceOfType<CreatedResult>(respuesta);
+        var resultado = (CreatedResult)respuesta;
+        Assert.AreEqual("/api/proyectos/1/usuarios/1/rol", resultado.Location);
+    }
+
+    [TestMethod]
+    [DataRow(int.MaxValue, 1, 1)]
+    [DataRow(1, int.MaxValue, 1)]
+    [DataRow(1, 1, int.MaxValue)]
+    public void AsignarUsuario_FaltaProyectoUsuarioORol_DevuelveNotFound(
+        int idProyecto, int idUsuario, int idRol)
+    {
+        var controlador = new UsuariosDeProyectoController(new Datos());
+        var solicitud = new SolicitudAsignarUsuario(idUsuario, idRol);
+
+        var respuesta = controlador.AsignarUsuario(idProyecto, solicitud);
+
+        Assert.IsInstanceOfType<NotFoundResult>(respuesta);
+    }
+
+    [TestMethod]
+    public void AsignarUsuario_UsuarioYaAsignado_DevuelveConflict()
+    {
+        var datos = new Datos();
+        var otroRol = new Rol("Revisor");
+        datos.GuardarRol(otroRol);
+
+        var controlador = new UsuariosDeProyectoController(datos);
+        controlador.AsignarUsuario(1, new SolicitudAsignarUsuario(1, 1));
+
+        var otroControlador = new UsuariosDeProyectoController(datos);
+        var respuesta = otroControlador.AsignarUsuario(
+            1, new SolicitudAsignarUsuario(1, otroRol.IdRol));
+
+        Assert.IsInstanceOfType<ConflictResult>(respuesta);
+    }
+
+    [TestMethod]
+    [DataRow(0, 1, 1)]
+    [DataRow(1, 0, 1)]
+    [DataRow(1, 1, -1)]
+    public void AsignarUsuario_IdInvalido_DevuelveBadRequest(
+        int idProyecto, int idUsuario, int idRol)
+    {
+        var controlador = new UsuariosDeProyectoController(new Datos());
+        var solicitud = new SolicitudAsignarUsuario(idUsuario, idRol);
+
+        var respuesta = controlador.AsignarUsuario(idProyecto, solicitud);
+
+        Assert.IsInstanceOfType<BadRequestResult>(respuesta);
+    }
 }

@@ -17,6 +17,7 @@ public class UsuariosDeProyectoController : ControllerBase
     [HttpGet]
     public IActionResult ObtenerUsuarios(int idProyecto)
     {
+
         if (idProyecto <= 0)
         {
             return BadRequest();
@@ -29,4 +30,12 @@ public class UsuariosDeProyectoController : ControllerBase
 
         return Ok(Array.Empty<object>());
     }
+
+    [HttpPost]
+    public IActionResult AsignarUsuario(
+        int idProyecto, [FromBody] SolicitudAsignarUsuario solicitud)
+    {
+        return StatusCode(501);
+    }
 }
+    public sealed record SolicitudAsignarUsuario(int IdUsuario, int IdRol);
