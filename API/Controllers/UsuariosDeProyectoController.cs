@@ -33,9 +33,26 @@ public class UsuariosDeProyectoController : ControllerBase
 
     [HttpPost]
     public IActionResult AsignarUsuario(
-        int idProyecto, [FromBody] SolicitudAsignarUsuario solicitud)
+     int idProyecto, [FromBody] SolicitudAsignarUsuario? solicitud)
     {
-        return StatusCode(501);
+        if (solicitud is null || idProyecto <= 0 ||
+            solicitud.IdUsuario <= 0 || solicitud.IdRol <= 0)
+        {
+            return BadRequest();
+        }
+
+        var resultado = _datos.AsignarUsuarioAProyecto(
+            idProyecto, solicitud.IdUsuario, solicitud.IdRol);
+
+        return resultado switch
+        {
+            ResultadoAsignacion.Creada => Created(
+                $"/api/proyectos/{idProyecto}/usuarios/{solicitud.IdUsuario}/rol",
+                new { idProyecto, solicitud.IdUsuario, solicitud.IdRol }),
+            ResultadoAsignacion.ReferenciaInexistente => NotFound(),
+            ResultadoAsignacion.UsuarioYaAsignado => Conflict(),
+            _ => Problem()
+        };
     }
 }
     public sealed record SolicitudAsignarUsuario(int IdUsuario, int IdRol);

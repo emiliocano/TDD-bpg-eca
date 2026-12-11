@@ -36,9 +36,18 @@ namespace BackEnd
         int LimpiarLog();
         #endregion
 
+        ResultadoAsignacion AsignarUsuarioAProyecto(
+        int idProyecto, int idUsuario, int idRol);
+
         void Reiniciar();
 
         public List<Proyecto> ProyectosTodos();
+    }
 
+    public enum ResultadoAsignacion
+    {
+        Creada,
+        ReferenciaInexistente,
+        UsuarioYaAsignado
     }
 }
