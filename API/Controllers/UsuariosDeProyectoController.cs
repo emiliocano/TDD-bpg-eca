@@ -17,6 +17,16 @@ public class UsuariosDeProyectoController : ControllerBase
     [HttpGet]
     public IActionResult ObtenerUsuarios(int idProyecto)
     {
-        return StatusCode(501);
+        if (idProyecto <= 0)
+        {
+            return BadRequest();
+        }
+
+        if (_datos.LeerProyecto(idProyecto) is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(Array.Empty<object>());
     }
 }
