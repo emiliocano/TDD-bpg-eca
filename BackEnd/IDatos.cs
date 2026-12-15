@@ -40,6 +40,8 @@ namespace BackEnd
         int idProyecto, int idUsuario, int idRol);
 
         IReadOnlyList<Usuario>? LeerUsuariosDeProyecto(int idProyecto);
+
+        Rol? LeerRolDeUsuarioEnProyecto(int idProyecto, int idUsuario);
         void Reiniciar();
 
         public List<Proyecto> ProyectosTodos();

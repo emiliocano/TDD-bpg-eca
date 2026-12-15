@@ -330,6 +330,19 @@ namespace BackEnd
             }
         }
 
+        public Rol? LeerRolDeUsuarioEnProyecto(int idProyecto, int idUsuario)
+        {
+            lock (_sincronizacion)
+            {
+                if (!_asignaciones.TryGetValue((idProyecto, idUsuario), out var idRol))
+                {
+                    return null;
+                }
+
+                return _roles.GetValueOrDefault(idRol);
+            }
+        }
+
         public int LimpiarLog()
         {
             lock (_sincronizacion)

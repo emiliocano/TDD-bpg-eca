@@ -41,7 +41,18 @@ public class UsuariosDeProyectoController : ControllerBase
     [HttpGet("{idUsuario:int}/rol")]
     public IActionResult ObtenerRol(int idProyecto, int idUsuario)
     {
-        return StatusCode(501);
+        if (idProyecto <= 0 || idUsuario <= 0)
+        {
+            return BadRequest();
+        }
+
+        var rol = _datos.LeerRolDeUsuarioEnProyecto(idProyecto, idUsuario);
+        if (rol is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(rol);
     }
 
     [HttpPost]
