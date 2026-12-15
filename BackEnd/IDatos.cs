@@ -46,6 +46,8 @@ namespace BackEnd
         bool CambiarRolDeUsuarioEnProyecto(int idProyecto, int idUsuario, int idRol);
 
         bool QuitarUsuarioDeProyecto(int idProyecto, int idUsuario);
+
+        bool? TieneAccesoAProyecto(int idProyecto, int idUsuario);
         void Reiniciar();
 
         public List<Proyecto> ProyectosTodos();

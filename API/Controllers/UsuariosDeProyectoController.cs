@@ -95,7 +95,18 @@ public class UsuariosDeProyectoController : ControllerBase
     [HttpGet("{idUsuario:int}/acceso")]
     public IActionResult ComprobarAcceso(int idProyecto, int idUsuario)
     {
-        return StatusCode(501);
+        if (idProyecto <= 0 || idUsuario <= 0)
+        {
+            return BadRequest();
+        }
+
+        bool? acceso = _datos.TieneAccesoAProyecto(idProyecto, idUsuario);
+        if (acceso is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(new { acceso = acceso.Value });
     }
 
 

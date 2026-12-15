@@ -367,6 +367,21 @@ namespace BackEnd
             }
         }
 
+        public bool? TieneAccesoAProyecto(int idProyecto, int idUsuario)
+        {
+            lock (_sincronizacion)
+            {
+                if (!_proyectos.TryGetValue(idProyecto, out var proyecto) ||
+                    !_usuarios.TryGetValue(idUsuario, out var usuario))
+                {
+                    return null;
+                }
+
+                return proyecto.Activo && usuario.Activa &&
+                    _asignaciones.ContainsKey((idProyecto, idUsuario));
+            }
+        }
+
         public int LimpiarLog()
         {
             lock (_sincronizacion)
