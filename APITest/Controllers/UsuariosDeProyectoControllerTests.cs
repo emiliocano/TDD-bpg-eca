@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TDD_bpg_eca.API.Controllers;
 using TPMP_bpg_eca.Nucleo.Modelo;
+using System.Text.Json;
 
 namespace TDD_bpg_eca.API.Controllers.Test;
 
@@ -107,4 +108,30 @@ public sealed class UsuariosDeProyectoControllerTests
 
         Assert.IsInstanceOfType<BadRequestResult>(respuesta);
     }
+
+    [TestMethod]
+    public void ObtenerUsuarios_DevuelveSoloLosAsignadosAlProyectoSolicitado()
+    {
+        var datos = new Datos();
+        var otroProyecto = new Proyecto { Nombre = "Otro proyecto" };
+        datos.GuardarProyecto(otroProyecto);
+
+        Assert.AreEqual(
+            ResultadoAsignacion.Creada, datos.AsignarUsuarioAProyecto(1, 1, 1));
+        Assert.AreEqual(
+            ResultadoAsignacion.Creada,
+            datos.AsignarUsuarioAProyecto(otroProyecto.IdProyecto, 2, 1));
+
+        var controlador = new UsuariosDeProyectoController(datos);
+        var respuesta = controlador.ObtenerUsuarios(1);
+
+        Assert.IsInstanceOfType<OkObjectResult>(respuesta);
+        var resultado = (OkObjectResult)respuesta;
+        var usuarios = JsonSerializer.SerializeToElement(
+            resultado.Value, JsonSerializerOptions.Web);
+
+        Assert.AreEqual(1, usuarios.GetArrayLength());
+        Assert.AreEqual(1, usuarios[0].GetProperty("idUsuario").GetInt32());
+    }
+
 }
