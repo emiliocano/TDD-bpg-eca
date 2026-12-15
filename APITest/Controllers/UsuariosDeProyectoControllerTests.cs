@@ -187,4 +187,67 @@ public sealed class UsuariosDeProyectoControllerTests
         Assert.IsInstanceOfType<BadRequestResult>(respuesta);
     }
 
+
+    [TestMethod]
+    public void CambiarRol_UsuarioEnDosProyectos_ActualizaSoloElProyectoIndicado()
+    {
+        var datos = new Datos();
+        var otroProyecto = new Proyecto { Nombre = "Otro proyecto" };
+        var nuevoRol = new Rol("Revisor");
+        datos.GuardarProyecto(otroProyecto);
+        datos.GuardarRol(nuevoRol);
+
+        Assert.AreEqual(
+            ResultadoAsignacion.Creada, datos.AsignarUsuarioAProyecto(1, 1, 1));
+        Assert.AreEqual(
+            ResultadoAsignacion.Creada,
+            datos.AsignarUsuarioAProyecto(otroProyecto.IdProyecto, 1, 1));
+
+        var controlador = new UsuariosDeProyectoController(datos);
+        var respuesta = controlador.CambiarRol(
+            1, 1, new SolicitudCambiarRol(nuevoRol.IdRol));
+
+        Assert.IsInstanceOfType<NoContentResult>(respuesta);
+
+        var rolActualizado = datos.LeerRolDeUsuarioEnProyecto(1, 1);
+        var rolEnOtroProyecto = datos.LeerRolDeUsuarioEnProyecto(otroProyecto.IdProyecto, 1);
+        Assert.IsNotNull(rolActualizado);
+        Assert.IsNotNull(rolEnOtroProyecto);
+        Assert.AreEqual(nuevoRol.IdRol, rolActualizado.IdRol);
+        Assert.AreEqual(1, rolEnOtroProyecto.IdRol);
+    }
+
+    [TestMethod]
+    [DataRow(1, 2, 1)]            // Usuario existente sin asignación
+    [DataRow(int.MaxValue, 1, 1)] // Proyecto inexistente
+    [DataRow(1, int.MaxValue, 1)] // Usuario inexistente
+    [DataRow(1, 1, int.MaxValue)] // Rol inexistente
+    public void CambiarRol_NoSePuedeLocalizarLaAsignacionOElRol_DevuelveNotFound(
+        int idProyecto, int idUsuario, int idRol)
+    {
+        var datos = new Datos();
+        Assert.AreEqual(
+            ResultadoAsignacion.Creada, datos.AsignarUsuarioAProyecto(1, 1, 1));
+
+        var controlador = new UsuariosDeProyectoController(datos);
+        var respuesta = controlador.CambiarRol(
+            idProyecto, idUsuario, new SolicitudCambiarRol(idRol));
+
+        Assert.IsInstanceOfType<NotFoundResult>(respuesta);
+    }
+
+    [TestMethod]
+    [DataRow(0, 1, 1)]
+    [DataRow(1, 0, 1)]
+    [DataRow(1, 1, -1)]
+    public void CambiarRol_IdInvalido_DevuelveBadRequest(
+        int idProyecto, int idUsuario, int idRol)
+    {
+        var controlador = new UsuariosDeProyectoController(new Datos());
+        var respuesta = controlador.CambiarRol(
+            idProyecto, idUsuario, new SolicitudCambiarRol(idRol));
+
+        Assert.IsInstanceOfType<BadRequestResult>(respuesta);
+    }
+
 }

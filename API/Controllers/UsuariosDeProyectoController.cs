@@ -55,6 +55,13 @@ public class UsuariosDeProyectoController : ControllerBase
         return Ok(rol);
     }
 
+    [HttpPut("{idUsuario:int}/rol")]
+    public IActionResult CambiarRol(
+    int idProyecto, int idUsuario, [FromBody] SolicitudCambiarRol? solicitud)
+    {
+        return StatusCode(501);
+    }
+
     [HttpPost]
     public IActionResult AsignarUsuario(
      int idProyecto, [FromBody] SolicitudAsignarUsuario? solicitud)
@@ -80,3 +87,5 @@ public class UsuariosDeProyectoController : ControllerBase
     }
 }
     public sealed record SolicitudAsignarUsuario(int IdUsuario, int IdRol);
+
+    public sealed record SolicitudCambiarRol(int IdRol);
