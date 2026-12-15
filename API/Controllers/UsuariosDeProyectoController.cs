@@ -59,7 +59,21 @@ public class UsuariosDeProyectoController : ControllerBase
     public IActionResult CambiarRol(
     int idProyecto, int idUsuario, [FromBody] SolicitudCambiarRol? solicitud)
     {
-        return StatusCode(501);
+        if (solicitud is null || idProyecto <= 0 ||
+    idUsuario <= 0 || solicitud.IdRol <= 0)
+        {
+            return BadRequest();
+        }
+
+        bool actualizado = _datos.CambiarRolDeUsuarioEnProyecto(
+            idProyecto, idUsuario, solicitud.IdRol);
+
+        if (!actualizado)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
     }
 
     [HttpPost]

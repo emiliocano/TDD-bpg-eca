@@ -343,6 +343,22 @@ namespace BackEnd
             }
         }
 
+        public bool CambiarRolDeUsuarioEnProyecto(int idProyecto, int idUsuario, int idRol)
+        {
+            lock (_sincronizacion)
+            {
+                var clave = (idProyecto, idUsuario);
+
+                if (!_asignaciones.ContainsKey(clave) || !_roles.ContainsKey(idRol))
+                {
+                    return false;
+                }
+
+                _asignaciones[clave] = idRol;
+                return true;
+            }
+        }
+
         public int LimpiarLog()
         {
             lock (_sincronizacion)
