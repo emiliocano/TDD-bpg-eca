@@ -79,7 +79,17 @@ public class UsuariosDeProyectoController : ControllerBase
     [HttpDelete("{idUsuario:int}")]
     public IActionResult QuitarUsuario(int idProyecto, int idUsuario)
     {
-        return StatusCode(501);
+        if (idProyecto <= 0 || idUsuario <= 0)
+        {
+            return BadRequest();
+        }
+
+        if (!_datos.QuitarUsuarioDeProyecto(idProyecto, idUsuario))
+        {
+            return NotFound();
+        }
+
+        return NoContent();
     }
 
 

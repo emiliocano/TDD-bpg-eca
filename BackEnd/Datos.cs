@@ -359,6 +359,14 @@ namespace BackEnd
             }
         }
 
+        public bool QuitarUsuarioDeProyecto(int idProyecto, int idUsuario)
+        {
+            lock (_sincronizacion)
+            {
+                return _asignaciones.Remove((idProyecto, idUsuario));
+            }
+        }
+
         public int LimpiarLog()
         {
             lock (_sincronizacion)
