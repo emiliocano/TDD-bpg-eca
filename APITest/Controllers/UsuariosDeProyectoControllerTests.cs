@@ -250,4 +250,58 @@ public sealed class UsuariosDeProyectoControllerTests
         Assert.IsInstanceOfType<BadRequestResult>(respuesta);
     }
 
+    [TestMethod]
+    public void QuitarUsuario_EliminaSoloLaAsignacionDelProyectoIndicado()
+    {
+        var datos = new Datos();
+        var otroProyecto = new Proyecto { Nombre = "Otro proyecto" };
+        datos.GuardarProyecto(otroProyecto);
+
+        Assert.AreEqual(
+            ResultadoAsignacion.Creada, datos.AsignarUsuarioAProyecto(1, 1, 1));
+        Assert.AreEqual(
+            ResultadoAsignacion.Creada,
+            datos.AsignarUsuarioAProyecto(otroProyecto.IdProyecto, 1, 1));
+
+        var controlador = new UsuariosDeProyectoController(datos);
+        var respuesta = controlador.QuitarUsuario(1, 1);
+
+        Assert.IsInstanceOfType<NoContentResult>(respuesta);
+        Assert.IsNull(datos.LeerRolDeUsuarioEnProyecto(1, 1));
+        Assert.IsNotNull(datos.LeerUsuario(1));
+
+        var rolEnOtroProyecto = datos.LeerRolDeUsuarioEnProyecto(
+            otroProyecto.IdProyecto, 1);
+        Assert.IsNotNull(rolEnOtroProyecto);
+        Assert.AreEqual(1, rolEnOtroProyecto.IdRol);
+    }
+
+    [TestMethod]
+    [DataRow(1, 2)]            // Usuario existente sin asignación
+    [DataRow(int.MaxValue, 1)] // Proyecto inexistente
+    [DataRow(1, int.MaxValue)] // Usuario inexistente
+    public void QuitarUsuario_AsignacionInexistente_DevuelveNotFound(
+        int idProyecto, int idUsuario)
+    {
+        var controlador = new UsuariosDeProyectoController(new Datos());
+
+        var respuesta = controlador.QuitarUsuario(idProyecto, idUsuario);
+
+        Assert.IsInstanceOfType<NotFoundResult>(respuesta);
+    }
+
+    [TestMethod]
+    [DataRow(0, 1)]
+    [DataRow(1, -1)]
+    public void QuitarUsuario_IdInvalido_DevuelveBadRequest(
+        int idProyecto, int idUsuario)
+    {
+        var controlador = new UsuariosDeProyectoController(new Datos());
+
+        var respuesta = controlador.QuitarUsuario(idProyecto, idUsuario);
+
+        Assert.IsInstanceOfType<BadRequestResult>(respuesta);
+    }
+
+
 }

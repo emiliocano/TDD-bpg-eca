@@ -76,6 +76,13 @@ public class UsuariosDeProyectoController : ControllerBase
         return NoContent();
     }
 
+    [HttpDelete("{idUsuario:int}")]
+    public IActionResult QuitarUsuario(int idProyecto, int idUsuario)
+    {
+        return StatusCode(501);
+    }
+
+
     [HttpPost]
     public IActionResult AsignarUsuario(
      int idProyecto, [FromBody] SolicitudAsignarUsuario? solicitud)
