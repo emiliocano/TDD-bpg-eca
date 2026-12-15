@@ -314,6 +314,22 @@ namespace BackEnd
             }
         }
 
+        public IReadOnlyList<Usuario>? LeerUsuariosDeProyecto(int idProyecto)
+        {
+            lock (_sincronizacion)
+            {
+                if (!_proyectos.ContainsKey(idProyecto))
+                {
+                    return null;
+                }
+
+                return _asignaciones.Keys
+                    .Where(clave => clave.IdProyecto == idProyecto)
+                    .Select(clave => _usuarios[clave.IdUsuario])
+                    .ToArray();
+            }
+        }
+
         public int LimpiarLog()
         {
             lock (_sincronizacion)

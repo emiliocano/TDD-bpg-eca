@@ -39,6 +39,7 @@ namespace BackEnd
         ResultadoAsignacion AsignarUsuarioAProyecto(
         int idProyecto, int idUsuario, int idRol);
 
+        IReadOnlyList<Usuario>? LeerUsuariosDeProyecto(int idProyecto);
         void Reiniciar();
 
         public List<Proyecto> ProyectosTodos();

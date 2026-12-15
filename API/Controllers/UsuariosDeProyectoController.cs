@@ -23,12 +23,19 @@ public class UsuariosDeProyectoController : ControllerBase
             return BadRequest();
         }
 
-        if (_datos.LeerProyecto(idProyecto) is null)
+        var usuarios = _datos.LeerUsuariosDeProyecto(idProyecto);
+
+        if (usuarios is null)
         {
             return NotFound();
         }
 
-        return Ok(Array.Empty<object>());
+        return Ok(usuarios.Select(usuario => new
+        {
+            usuario.IdUsuario,
+            usuario.Nombre,
+            usuario.Apellidos
+        }).ToArray());
     }
 
     [HttpPost]
