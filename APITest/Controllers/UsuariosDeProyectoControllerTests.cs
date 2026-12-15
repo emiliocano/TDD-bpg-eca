@@ -134,4 +134,57 @@ public sealed class UsuariosDeProyectoControllerTests
         Assert.AreEqual(1, usuarios[0].GetProperty("idUsuario").GetInt32());
     }
 
+    [TestMethod]
+    public void ObtenerRol_UsuarioEnDosProyectos_DevuelveElRolDelProyectoConsultado()
+    {
+        var datos = new Datos();
+        var otroProyecto = new Proyecto { Nombre = "Otro proyecto" };
+        var otroRol = new Rol("Revisor");
+        datos.GuardarProyecto(otroProyecto);
+        datos.GuardarRol(otroRol);
+
+        Assert.AreEqual(
+            ResultadoAsignacion.Creada, datos.AsignarUsuarioAProyecto(1, 1, 1));
+        Assert.AreEqual(
+            ResultadoAsignacion.Creada,
+            datos.AsignarUsuarioAProyecto(otroProyecto.IdProyecto, 1, otroRol.IdRol));
+
+        var controlador = new UsuariosDeProyectoController(datos);
+        var respuesta = controlador.ObtenerRol(otroProyecto.IdProyecto, 1);
+
+        Assert.IsInstanceOfType<OkObjectResult>(respuesta);
+        var resultado = (OkObjectResult)respuesta;
+        Assert.IsInstanceOfType<Rol>(resultado.Value);
+
+        var rol = (Rol)resultado.Value;
+        Assert.AreEqual(otroRol.IdRol, rol.IdRol);
+        Assert.AreEqual("Revisor", rol.Nombre);
+    }
+
+    [TestMethod]
+    [DataRow(1, 2)]            // Usuario existente sin asignación
+    [DataRow(int.MaxValue, 1)] // Proyecto inexistente
+    [DataRow(1, int.MaxValue)] // Usuario inexistente
+    public void ObtenerRol_NoHayAsignacionParaLaPareja_DevuelveNotFound(
+        int idProyecto, int idUsuario)
+    {
+        var controlador = new UsuariosDeProyectoController(new Datos());
+
+        var respuesta = controlador.ObtenerRol(idProyecto, idUsuario);
+
+        Assert.IsInstanceOfType<NotFoundResult>(respuesta);
+    }
+
+    [TestMethod]
+    [DataRow(0, 1)]
+    [DataRow(1, -1)]
+    public void ObtenerRol_IdInvalido_DevuelveBadRequest(int idProyecto, int idUsuario)
+    {
+        var controlador = new UsuariosDeProyectoController(new Datos());
+
+        var respuesta = controlador.ObtenerRol(idProyecto, idUsuario);
+
+        Assert.IsInstanceOfType<BadRequestResult>(respuesta);
+    }
+
 }
