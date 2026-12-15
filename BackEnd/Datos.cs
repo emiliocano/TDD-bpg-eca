@@ -314,6 +314,74 @@ namespace BackEnd
             }
         }
 
+        public IReadOnlyList<Usuario>? LeerUsuariosDeProyecto(int idProyecto)
+        {
+            lock (_sincronizacion)
+            {
+                if (!_proyectos.ContainsKey(idProyecto))
+                {
+                    return null;
+                }
+
+                return _asignaciones.Keys
+                    .Where(clave => clave.IdProyecto == idProyecto)
+                    .Select(clave => _usuarios[clave.IdUsuario])
+                    .ToArray();
+            }
+        }
+
+        public Rol? LeerRolDeUsuarioEnProyecto(int idProyecto, int idUsuario)
+        {
+            lock (_sincronizacion)
+            {
+                if (!_asignaciones.TryGetValue((idProyecto, idUsuario), out var idRol))
+                {
+                    return null;
+                }
+
+                return _roles.GetValueOrDefault(idRol);
+            }
+        }
+
+        public bool CambiarRolDeUsuarioEnProyecto(int idProyecto, int idUsuario, int idRol)
+        {
+            lock (_sincronizacion)
+            {
+                var clave = (idProyecto, idUsuario);
+
+                if (!_asignaciones.ContainsKey(clave) || !_roles.ContainsKey(idRol))
+                {
+                    return false;
+                }
+
+                _asignaciones[clave] = idRol;
+                return true;
+            }
+        }
+
+        public bool QuitarUsuarioDeProyecto(int idProyecto, int idUsuario)
+        {
+            lock (_sincronizacion)
+            {
+                return _asignaciones.Remove((idProyecto, idUsuario));
+            }
+        }
+
+        public bool? TieneAccesoAProyecto(int idProyecto, int idUsuario)
+        {
+            lock (_sincronizacion)
+            {
+                if (!_proyectos.TryGetValue(idProyecto, out var proyecto) ||
+                    !_usuarios.TryGetValue(idUsuario, out var usuario))
+                {
+                    return null;
+                }
+
+                return proyecto.Activo && usuario.Activa &&
+                    _asignaciones.ContainsKey((idProyecto, idUsuario));
+            }
+        }
+
         public int LimpiarLog()
         {
             lock (_sincronizacion)
