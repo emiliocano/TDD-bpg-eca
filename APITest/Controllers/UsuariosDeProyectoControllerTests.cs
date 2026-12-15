@@ -304,4 +304,66 @@ public sealed class UsuariosDeProyectoControllerTests
     }
 
 
+    [TestMethod]
+    // Usuario activo, proyecto activo, asignación, acceso esperado
+    [DataRow(true, true, true, true)]
+    [DataRow(true, true, false, false)]
+    [DataRow(false, true, true, false)]
+    [DataRow(true, false, true, false)]
+    public void ComprobarAcceso_DevuelveElResultadoEsperado(
+    bool usuarioActivo, bool proyectoActivo, bool asignado, bool accesoEsperado)
+    {
+        var datos = new Datos();
+
+        if (asignado)
+        {
+            Assert.AreEqual(
+                ResultadoAsignacion.Creada, datos.AsignarUsuarioAProyecto(1, 1, 1));
+        }
+
+        var usuario = datos.LeerUsuario(1);
+        var proyecto = datos.LeerProyecto(1);
+        Assert.IsNotNull(usuario);
+        Assert.IsNotNull(proyecto);
+
+        usuario.Activa = usuarioActivo;
+        proyecto.Activo = proyectoActivo;
+
+        var controlador = new UsuariosDeProyectoController(datos);
+        var respuesta = controlador.ComprobarAcceso(1, 1);
+
+        Assert.IsInstanceOfType<OkObjectResult>(respuesta);
+        var resultado = (OkObjectResult)respuesta;
+        var contenido = JsonSerializer.SerializeToElement(
+            resultado.Value, JsonSerializerOptions.Web);
+
+        Assert.AreEqual(accesoEsperado, contenido.GetProperty("acceso").GetBoolean());
+    }
+
+    [TestMethod]
+    [DataRow(int.MaxValue, 1)]
+    [DataRow(1, int.MaxValue)]
+    public void ComprobarAcceso_UsuarioOProyectoInexistente_DevuelveNotFound(
+        int idProyecto, int idUsuario)
+    {
+        var controlador = new UsuariosDeProyectoController(new Datos());
+
+        var respuesta = controlador.ComprobarAcceso(idProyecto, idUsuario);
+
+        Assert.IsInstanceOfType<NotFoundResult>(respuesta);
+    }
+
+    [TestMethod]
+    [DataRow(0, 1)]
+    [DataRow(1, -1)]
+    public void ComprobarAcceso_IdInvalido_DevuelveBadRequest(
+        int idProyecto, int idUsuario)
+    {
+        var controlador = new UsuariosDeProyectoController(new Datos());
+
+        var respuesta = controlador.ComprobarAcceso(idProyecto, idUsuario);
+
+        Assert.IsInstanceOfType<BadRequestResult>(respuesta);
+    }
+
 }

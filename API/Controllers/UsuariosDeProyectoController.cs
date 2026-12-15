@@ -92,6 +92,12 @@ public class UsuariosDeProyectoController : ControllerBase
         return NoContent();
     }
 
+    [HttpGet("{idUsuario:int}/acceso")]
+    public IActionResult ComprobarAcceso(int idProyecto, int idUsuario)
+    {
+        return StatusCode(501);
+    }
+
 
     [HttpPost]
     public IActionResult AsignarUsuario(
