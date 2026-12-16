@@ -17,12 +17,23 @@ public class ProyectosController : ControllerBase
     [HttpGet]
     public IActionResult ObtenerProyectos()
     {
-        return StatusCode(501);
+        return Ok(_datos.ProyectosTodos());
     }
 
     [HttpGet("{idProyecto:int}")]
     public IActionResult ObtenerProyecto(int idProyecto)
     {
-        return StatusCode(501);
+        if (idProyecto <= 0)
+        {
+            return BadRequest();
+        }
+
+        var proyecto = _datos.LeerProyecto(idProyecto);
+        if (proyecto is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(proyecto);
     }
 }
