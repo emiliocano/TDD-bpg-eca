@@ -12,4 +12,9 @@
     <ProjectReference Include="..\Nucleo\Nucleo.csproj" />
   </ItemGroup>
 
+	<ItemGroup>
+		<None Update="DatosPrueba/AccesoProyecto.csv"
+			  CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+	
 </Project>

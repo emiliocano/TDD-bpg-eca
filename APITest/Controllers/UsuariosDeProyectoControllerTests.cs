@@ -303,13 +303,28 @@ public sealed class UsuariosDeProyectoControllerTests
         Assert.IsInstanceOfType<BadRequestResult>(respuesta);
     }
 
+    public static IEnumerable<(
+    bool UsuarioActivo,
+    bool ProyectoActivo,
+    bool Asignado,
+    bool AccesoEsperado)> CasosDeAccesoDesdeCsv()
+    {
+        var ruta = Path.Combine(AppContext.BaseDirectory, "DatosPrueba", "AccesoProyecto.csv");
+
+        foreach (var linea in File.ReadLines(ruta).Skip(1))
+        {
+            var campos = linea.Split(',');
+            yield return (
+                bool.Parse(campos[0]),
+                bool.Parse(campos[1]),
+                bool.Parse(campos[2]),
+                bool.Parse(campos[3]));
+        }
+    }
 
     [TestMethod]
-    // Usuario activo, proyecto activo, asignación, acceso esperado
-    [DataRow(true, true, true, true)]
-    [DataRow(true, true, false, false)]
-    [DataRow(false, true, true, false)]
-    [DataRow(true, false, true, false)]
+    [DynamicData(nameof(CasosDeAccesoDesdeCsv))]
+
     public void ComprobarAcceso_DevuelveElResultadoEsperado(
     bool usuarioActivo, bool proyectoActivo, bool asignado, bool accesoEsperado)
     {
