@@ -49,19 +49,7 @@ public class UsuariosController : ControllerBase
     [HttpPost]
     public IActionResult PostCreaUsuario(string cuenta, string email, string clave)
     {
-        if (clave == null)
-        {
-            return BadRequest();
-        }
-        if (cuenta == null)
-        {
-            return BadRequest();
-        }
-        if (email == null)
-        {
-            return BadRequest();
-        }
-        if (!ServicioContrasenas.EsValida(clave))
+        if (clave == null || cuenta == null || email == null || !ServicioContrasenas.EsValida(clave))
         {
             return BadRequest();
         }
@@ -100,7 +88,7 @@ public class UsuariosController : ControllerBase
         return Unauthorized();
     }
 
-    [HttpPost("cambiapassword")]
+    [HttpPost("password")]
     public IActionResult PostCambiaPassword(string cuenta, string claveAtigua, string claveNueva)
     {
         if (!ServicioContrasenas.EsValida(claveNueva))
