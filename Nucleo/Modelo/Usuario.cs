@@ -21,7 +21,7 @@ namespace TPMP_bpg_eca.Nucleo.Modelo
         private Rol      _rol;
         private Idioma   _idioma;
         // Los usuarios nuevos se crean con la cuenta activa
-        private bool _activo = true;
+        private bool     _activo = true;
         private DateTime _fechaCambioPwd;
         private DateTime _fechaUltimoAcceso;
         private int      _numPaswords;
@@ -72,6 +72,12 @@ namespace TPMP_bpg_eca.Nucleo.Modelo
         /// </summary>
         /// <value>El número entero que representa el ID del usuario en el sistema.</value>
         public int IdUsuario { get { return this._id; } set { this._id = value; } }
+
+        /// <summary>
+        /// Obtiene o establece el identificador único del usuario.
+        /// </summary>
+        /// <value>El número entero que representa el ID del usuario en el sistema.</value>
+        public string CuentaUsuario { get { return _usuario; } }
 
         /// <summary>
         /// Obtiene o establece el nombre del usuario.
