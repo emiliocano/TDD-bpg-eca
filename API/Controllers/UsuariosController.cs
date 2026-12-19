@@ -6,7 +6,7 @@ using TPMP_bpg_eca.Nucleo.Seguridad;
 namespace TDD_bpg_eca.API.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/usuarios")]
 public class UsuariosController : ControllerBase
 {
     private readonly Datos _datos;
@@ -47,25 +47,41 @@ public class UsuariosController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult Post(Usuario nuevoUsuario)
+    public IActionResult PostCreaUsuario(string cuenta, string email, string clave)
     {
-        if (nuevoUsuario == null)
+        if (clave == null)
         {
             return BadRequest();
         }
+        if (cuenta == null)
+        {
+            return BadRequest();
+        }
+        if (email == null)
+        {
+            return BadRequest();
+        }
+        if (!ServicioContrasenas.EsValida(clave))
+        {
+            return BadRequest();
+        }
+
         foreach (Usuario u in _datos.Usuarios.Values)
         {
-            if (u.EMail == nuevoUsuario.EMail)
+            if (email == u.EMail)
             {
                 return Conflict();
             }
         }
+
+        Usuario nuevoUsuario = new Usuario(-1, cuenta, email, clave);
         Usuario resultado = _datos.GuardarUsuario(nuevoUsuario);
-        return CreatedAtAction(nameof(Post), new {id = nuevoUsuario.IdUsuario}, nuevoUsuario);
+
+        return CreatedAtAction(nameof(PostCreaUsuario), new {id = nuevoUsuario.IdUsuario}, nuevoUsuario);
     }
 
-    [HttpPost]
-    public IActionResult Post(string cuenta, string clave)
+    [HttpPost("validar")]
+    public IActionResult PostValidar(string cuenta, string clave)
     {
         foreach (Usuario u in _datos.Usuarios.Values)
         {
@@ -84,8 +100,8 @@ public class UsuariosController : ControllerBase
         return Unauthorized();
     }
 
-            [HttpPost]
-    public IActionResult Post(string cuenta, string claveAtigua, string claveNueva)
+    [HttpPost("cambiapassword")]
+    public IActionResult PostCambiaPassword(string cuenta, string claveAtigua, string claveNueva)
     {
         if (!ServicioContrasenas.EsValida(claveNueva))
         {
@@ -109,15 +125,24 @@ public class UsuariosController : ControllerBase
     }
 
     [HttpPut]
-    public IActionResult Put(Usuario usuario)
+    public IActionResult PutModificaUsuario(Usuario usuario)
     {
-        throw new NotImplementedException();
+        try
+        {
+            _datos.GuardarUsuario(usuario);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound();
+        }
+        return Ok();
+
     }
 
-    [HttpDelete("{u}")]
-    public IActionResult Delete(int u)
+    [HttpDelete("{id}")]
+    public IActionResult Delete(int id)
     {
-        if (_datos.EliminarUsuario(u) != null)
+        if (_datos.EliminarUsuario(id) != null)
         {
             return Ok();
         }

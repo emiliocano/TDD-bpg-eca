@@ -1,4 +1,5 @@
 using BackEnd;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TDD_bpg_eca.API.Controllers;
@@ -28,10 +29,9 @@ public sealed class UsuariosControllerUnitTests
     public void Post_UsuarioValido_DevuelveResultadoCorrecto()
     {
         // Arrange
-        Usuario nuevoUsuario = new Usuario(-1, "ManoloMartinez", "Manuel.Martinez@usuarios.com", "DemoLocal26!");
 
         // Act
-        IActionResult respuesta = _controller.Post(nuevoUsuario);
+        IActionResult respuesta = _controller.PostCreaUsuario("ManoloMartinez", "Manuel.Martinez@usuarios.com", "DemoLocal26!");
 
 
         // Assert 201
@@ -57,12 +57,10 @@ public sealed class UsuariosControllerUnitTests
     public void Post_UsuarioNoValido_DevuelveConflict()
     {
         // Arrange
-        Usuario nuevoUsuario = new Usuario(-1, "ManoloMartinezPerez", "Manuel.Martinez@usuarios.com", "DemoLocal26!");
-        IActionResult respuesta = _controller.Post(nuevoUsuario);
+        IActionResult respuesta = _controller.PostCreaUsuario("ManoloMartinezPerez", "Manuel.Martinez@usuarios.com", "DemoLocal26!");
 
-        nuevoUsuario = new Usuario(-1, "ManoloMartinezGarcia", "Manuel.Martinez@usuarios.com", "DemoLocal26!");
         // Act
-        respuesta = _controller.Post(nuevoUsuario);
+        respuesta = _controller.PostCreaUsuario("ManoloMartinezGarcia", "Manuel.Martinez@usuarios.com", "DemoLocal26!");
 
         // Assert 409 Conflict
         Assert.IsInstanceOfType(respuesta, typeof(ConflictResult));   
@@ -76,38 +74,41 @@ public sealed class UsuariosControllerUnitTests
     public void Post_UsuarioNull_DevuelveConflict()
     {
         // Arrange
-        Usuario nuevoUsuario = null;
 
         // Act
-        IActionResult respuesta = _controller.Post(nuevoUsuario);
+        IActionResult respuesta1 = _controller.PostCreaUsuario(null, "Manuel.Martinez@usuarios.com", "DemoLocal26!");
+        IActionResult respuesta2 = _controller.PostCreaUsuario("ManoloMartinezGarcia", null, "DemoLocal26!");
+        IActionResult respuesta3 = _controller.PostCreaUsuario("ManoloMartinezGarcia", "Manuel.Martinez@usuarios.com", null);
 
         // Assert 400 Bad Request
-        Assert.IsInstanceOfType(respuesta, typeof(BadRequestResult));
+        Assert.IsInstanceOfType(respuesta1, typeof(BadRequestResult));
+        Assert.IsInstanceOfType(respuesta2, typeof(BadRequestResult));
+        Assert.IsInstanceOfType(respuesta3, typeof(BadRequestResult));
     }
 
     // =========================================================
     // POST - CREAR USUARIO CON ID ERRONEO
     // =========================================================
 
-    [TestMethod]
-    public void Post_UsuarioMalID_DevuelvebadRequest()
-    {
-        // Arrange
-        Usuario nuevoUsuario1 = new Usuario(30, "JoseloMartinezGarcia", "Jose.Martinez@usuarios.com", "DemoLocal26!");
-        // Mismos datos u id ok
-        Usuario nuevoUsuario2 = new Usuario(-1, "JoseloMartinezGarcia", "Jose.Martinez@usuarios.com", "DemoLocal26!");
-
-        // Act
-        IActionResult respuesta1 = _controller.Post(nuevoUsuario1);
-        IActionResult respuesta2 = _controller.Post(nuevoUsuario2);
-
-
-        // Assert 400 Bad Request
-        Assert.IsInstanceOfType(respuesta1, typeof(BadRequestResult));
-        // Assert 201
-        Assert.IsNotNull(respuesta2);
-        Assert.IsInstanceOfType(respuesta2, typeof(CreatedAtActionResult));
-    }
+//    [TestMethod]
+//    public void Post_UsuarioMalID_DevuelvebadRequest()
+//    {
+//        // Arrange
+//        Usuario nuevoUsuario1 = new Usuario(30, "JoseloMartinezGarcia", /"Jose.Martinez@usuarios.com", /"DemoLocal26!");
+//        // Mismos datos u id ok
+//        Usuario nuevoUsuario2 = new Usuario(-1, "JoseloMartinezGarcia", /"Jose.Martinez@usuarios.com", /"DemoLocal26!");
+//
+//        // Act
+//        IActionResult respuesta1 = _controller.PostCreaUsuario(nuevoUsuario1);
+//        IActionResult respuesta2 = _controller.PostCreaUsuario(nuevoUsuario2);
+//
+//
+//        // Assert 400 Bad Request
+//        Assert.IsInstanceOfType(respuesta1, typeof(BadRequestResult));
+//        // Assert 201
+//        Assert.IsNotNull(respuesta2);
+//        Assert.IsInstanceOfType(respuesta2, typeof(CreatedAtActionResult));
+//    }
 
     // =========================================================
     // POST - CREAR USUARIO CON CONTRASEÑA NO VALIDA
@@ -117,7 +118,6 @@ public sealed class UsuariosControllerUnitTests
 
     [TestMethod]
     [DataRow(null)]
-    [DataRow()]
     [DataRow("ClaveSegu1!")]
     [DataRow("clavesegur1!")]
     [DataRow("CLAVESEGUR1!")]
@@ -128,14 +128,12 @@ public sealed class UsuariosControllerUnitTests
     public void Post_Usuario_ClaveNoValida_DevuelveUnautorized(string clave)
     {
         // Arrange
-        // Mismos datos u id ok
-        Usuario nuevoUsuario = new Usuario(-1, "JoseGarcia", "Jose.G@usuarios.com", clave);
-
+        
         // Act
-        IActionResult respuesta = _controller.Post(nuevoUsuario);
+        IActionResult respuesta = _controller.PostCreaUsuario("JoseGarcia", "Jose.G@usuarios.com", clave);
 
         // Assert 400 Bad Request
-        Assert.IsInstanceOfType(respuesta, typeof(UnauthorizedResult));
+        Assert.IsInstanceOfType(respuesta, typeof(BadRequestResult));
     }
 
     // =========================================================
@@ -176,12 +174,11 @@ public sealed class UsuariosControllerUnitTests
         // Datos contiene inicialmente dos usuarios:
         // Administrador y Tester.
         UsuariosController _nuevoUC = new UsuariosController();
-        Usuario us1 = new Usuario(-1, "ManoloMartinezPerez", "Manuel.Martinez@usuarios.com", "DemoLocal26!");
-        Usuario us2 = new Usuario(-1, "MariaGarcia", "Maria.Garcia@usuarios.com", "DemoLocal26!");
-        us1.Activa = false;
-        _nuevoUC.Post(us1);
-        _nuevoUC.Post(us2);
+        _nuevoUC.PostCreaUsuario("ManoloMartinezPerez", "Manuel.Martinez@usuarios.com", "DemoLocal26!");
+        _nuevoUC.PostCreaUsuario("MariaGarcia", "Maria.Garcia@usuarios.com", "DemoLocal26!");
 
+        Usuario us1 = (Usuario)((OkObjectResult)_nuevoUC.Get(3)).Value;
+        us1.Activa = false;
 
         // Act
         IActionResult respuestaActivos = _nuevoUC.Get(activos: true);
@@ -262,21 +259,23 @@ public sealed class UsuariosControllerUnitTests
     public void Put_ModificaUsuario_DevuelveOk()
     {
         // Arrange
-        IActionResult r = _controller.Get(1);
-        Usuario us = (Usuario)((OkObjectResult)r).Value;
-        string cuenta = us.CuentaUsuario;
-        string nombre = "nombre_nuevo";
+        IActionResult r  = _controller.Get(1);
+        Usuario us       = (Usuario)((OkObjectResult)r).Value;
+        string cuenta    = us.CuentaUsuario;
+        string nombre    = "nombre_nuevo";
         string apellido1 = "ap1_nuevo";
         string apellido2 = "ap2_nuevo";
-        string Email = "email_nuevo@n.com";
+        string Email     = "email_nuevo@n.com";
+        bool   activa    = false;
 
-        us.Nombre = nombre;
-        us.PrimerApellidoUsuario = apellido1;
+        us.Nombre                 = nombre;
+        us.PrimerApellidoUsuario  = apellido1;
         us.SegundoApellidoUsuario = apellido2;
-        us.EMail = Email;
+        us.EMail                  = Email;
+        us.Activa                 = activa;
 
         // Act
-        IActionResult respuesta = _controller.Put(us);
+        IActionResult respuesta = _controller.PutModificaUsuario(us);
         r = _controller.Get(1);
         Usuario us2 = (Usuario)((OkObjectResult)r).Value;
 
@@ -287,6 +286,7 @@ public sealed class UsuariosControllerUnitTests
         Assert.AreEqual(apellido1, us2.PrimerApellidoUsuario);
         Assert.AreEqual(apellido2, us2.SegundoApellidoUsuario);
         Assert.AreEqual(Email, us2.EMail);
+        Assert.AreEqual(activa, us2.Activa);
 
     }
 
@@ -304,7 +304,7 @@ public sealed class UsuariosControllerUnitTests
         us.IdUsuario = 888;
 
         // Act
-        IActionResult respuesta = _controller.Put(us);
+        IActionResult respuesta = _controller.PutModificaUsuario(us);
         r = _controller.Get(1);
         Usuario us2 = (Usuario)((OkObjectResult)r).Value;
 
@@ -385,7 +385,7 @@ public sealed class UsuariosControllerUnitTests
         string clave = "DemoLocal26!";
 
         // Act
-        IActionResult respuesta = _controller.Post(cuenta, clave);
+        IActionResult respuesta = _controller.PostValidar(cuenta, clave);
 
         // Assert 204
         Assert.IsInstanceOfType(respuesta, typeof(NoContentResult));
@@ -406,7 +406,7 @@ public sealed class UsuariosControllerUnitTests
         string clave = "DemoLocal26!erronea";
 
         // Act
-        IActionResult respuesta = _controller.Post(cuenta, clave);
+        IActionResult respuesta = _controller.PostValidar(cuenta, clave);
 
         // Assert 401
         Assert.IsInstanceOfType(respuesta, typeof(UnauthorizedResult));
@@ -427,7 +427,7 @@ public sealed class UsuariosControllerUnitTests
         string clave = "DemoLocal26!erronea";
 
         // Act
-        IActionResult respuesta = _controller.Post(cuenta, clave);
+        IActionResult respuesta = _controller.PostValidar(cuenta, clave);
 
         // Assert 401
         Assert.IsInstanceOfType(respuesta, typeof(UnauthorizedResult));
@@ -448,7 +448,7 @@ public sealed class UsuariosControllerUnitTests
         string clave = "DemoLocal26!";
 
         // Act
-        IActionResult respuesta = _controller.Post(cuenta, clave);
+        IActionResult respuesta = _controller.PostValidar(cuenta, clave);
 
         // Assert 401
         Assert.IsInstanceOfType(respuesta, typeof(UnauthorizedResult));
@@ -469,7 +469,7 @@ public sealed class UsuariosControllerUnitTests
         string clave = "DemoLocal26!";
 
         // Act
-        IActionResult respuesta = _controller.Post(cuenta, clave);
+        IActionResult respuesta = _controller.PostValidar(cuenta, clave);
 
         // Assert 401
         Assert.IsInstanceOfType(respuesta, typeof(UnauthorizedResult));
@@ -490,7 +490,7 @@ public sealed class UsuariosControllerUnitTests
         string clave = null;
 
         // Act
-        IActionResult respuesta = _controller.Post(cuenta, clave);
+        IActionResult respuesta = _controller.PostValidar(cuenta, clave);
 
         // Assert 401
         Assert.IsInstanceOfType(respuesta, typeof(UnauthorizedResult));
@@ -502,22 +502,23 @@ public sealed class UsuariosControllerUnitTests
 
     [TestMethod]
 
-    [DataRow("admin"    , "DemoLocal26!", null              , typeof(BadRequestResult), typeof(UnauthorizedResult))]
-    [DataRow("admin"    , "DemoLocal26!", "ClaveSegu1!"     , typeof(BadRequestResult), typeof(UnauthorizedResult))]
-    [DataRow("admin"    , "DemoLocal26!", "clavesegur1!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
-    [DataRow("admin"    , "DemoLocal26!", "CLAVESEGUR1!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
-    [DataRow("admin"    , "DemoLocal26!", "ClaveSegura!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
-    [DataRow("admin"    , "DemoLocal26!", "ClaveSegur12"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
-    [DataRow("admin"    , "DemoLocal26!", ""                , typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"  , "DemoLocal26!", null          , typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"  , "DemoLocal26!", "ClaveSegu1!" , typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"  , "DemoLocal26!", "clavesegur1!", typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"  , "DemoLocal26!", "CLAVESEGUR1!", typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"  , "DemoLocal26!", "ClaveSegura!", typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"  , "DemoLocal26!", "ClaveSegur12", typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"  , "DemoLocal26!", ""            , typeof(BadRequestResult), typeof(UnauthorizedResult))]
 
-    [DataRow("adminMalo", "DemoLocal26!", "DemoLocal27!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
-    [DataRow("admin"    , "claveMala"   , "DemoLocal27!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
-    [DataRow(""         , "DemoLocal26!", "DemoLocal27!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
-    [DataRow("admin"    , ""            , "DemoLocal27!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
-    [DataRow(null       , "DemoLocal26!", "DemoLocal27!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
-    [DataRow("admin"    , null          , "DemoLocal27!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admMalo", "DemoLocal26!", "DemoLocal27!", typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"  , "claveMala"   , "DemoLocal27!", typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow(""       , "DemoLocal26!", "DemoLocal27!", typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"  , ""            , "DemoLocal27!", typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow(null     , "DemoLocal26!", "DemoLocal27!", typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"  , null          , "DemoLocal27!", typeof(BadRequestResult), typeof(UnauthorizedResult))]
 
-    [DataRow("admin"    , "DemoLocal26!", "DemoLocal27!"    , typeof(NoContentResult) , typeof(NoContentResult)   )]
+    [DataRow("admin"  , "DemoLocal26!", "DemoLocal27!", typeof(NoContentResult) , typeof(NoContentResult)   )]
+    
     public void Post_CambiarClave_DevuelveNoContentResultOBadRequest(string cuenta, string claveAtigua, string claveNueva, Type tipo, Type tipoCheck)
     {
         // Arrange
@@ -526,8 +527,8 @@ public sealed class UsuariosControllerUnitTests
         UsuariosController _nuevoUC = new UsuariosController();
 
         // Act
-        IActionResult respuesta1 = _nuevoUC.Post(cuenta, claveAtigua, claveNueva);
-        IActionResult respuesta2 = _nuevoUC.Post(cuenta, claveNueva);
+        IActionResult respuesta1 = _nuevoUC.PostCambiaPassword(cuenta, claveAtigua, claveNueva);
+        IActionResult respuesta2 = _nuevoUC.PostValidar(cuenta, claveNueva);
 
         // Assert 204 / 400 / 401
         Assert.IsInstanceOfType(respuesta1, tipo);
