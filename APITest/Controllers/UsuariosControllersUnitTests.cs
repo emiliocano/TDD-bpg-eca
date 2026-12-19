@@ -525,9 +525,6 @@ public sealed class UsuariosControllerUnitTests
         // Al inicializar datos se crean dos usuarios con IDs 1 y 2
         // cuenta "admin", clave "DemoLocal26!"
         UsuariosController _nuevoUC = new UsuariosController();
-        string cuenta = "admin";
-        string claveAtigua = "DemoLocal26!";
-        string claveNueva  = "DemoLocal27!";
 
         // Act
         IActionResult respuesta = _controller.Post(cuenta, claveAtigua, claveNueva);
@@ -535,13 +532,5 @@ public sealed class UsuariosControllerUnitTests
         // Assert 204
         Assert.IsInstanceOfType(respuesta, tipo);
     }
-
-
-
-
-    //TODO: DELETE modificar usuario
-    //TODO: POST modificar usuario
-    //TODO: PATCH modificar usuario
-
 }
 
