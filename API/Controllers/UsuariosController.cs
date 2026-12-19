@@ -1,6 +1,7 @@
 ﻿using BackEnd;
 using Microsoft.AspNetCore.Mvc;
 using TPMP_bpg_eca.Nucleo.Modelo;
+using TPMP_bpg_eca.Nucleo.Seguridad;
 
 namespace TDD_bpg_eca.API.Controllers;
 
@@ -66,13 +67,45 @@ public class UsuariosController : ControllerBase
     [HttpPost]
     public IActionResult Post(string cuenta, string clave)
     {
-        throw new NotImplementedException();
+        foreach (Usuario u in _datos.Usuarios.Values)
+        {
+            if (u.CuentaUsuario == cuenta)
+            {
+                if (u.CompruebaPassword(clave)) 
+                {
+                    return NoContent();
+                }
+                else 
+                {
+                    return Unauthorized();
+                }
+            }
+        }
+        return Unauthorized();
     }
 
-    [HttpPost]
+            [HttpPost]
     public IActionResult Post(string cuenta, string claveAtigua, string claveNueva)
     {
-        throw new NotImplementedException();
+        if (!ServicioContrasenas.EsValida(claveNueva))
+        {
+            return BadRequest();
+        }
+        foreach (Usuario u in _datos.Usuarios.Values)
+        {
+            if (u.CuentaUsuario == cuenta)
+            {
+                if(u.CambiaPassword(claveAtigua, claveNueva))
+                {
+                    return NoContent();
+                }
+                else
+                {
+                    return BadRequest();
+                }
+            }
+        }
+        return BadRequest();
     }
 
     [HttpPut]
@@ -81,10 +114,17 @@ public class UsuariosController : ControllerBase
         throw new NotImplementedException();
     }
 
-    [HttpDelete]
-    public IActionResult Delete(int v)
+    [HttpDelete("{u}")]
+    public IActionResult Delete(int u)
     {
-        throw new NotImplementedException();
+        if (_datos.EliminarUsuario(u) != null)
+        {
+            return Ok();
+        }
+        else 
+        {
+            return NotFound();
+        }
     }
 
 }

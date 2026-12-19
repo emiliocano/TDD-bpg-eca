@@ -328,7 +328,7 @@ public sealed class UsuariosControllerUnitTests
         IActionResult respuesta2 = _controller.Get(1);
 
         // Assert 200
-        Assert.IsInstanceOfType(respuesta, typeof(OkObjectResult));
+        Assert.IsInstanceOfType(respuesta, typeof(OkResult));
         // Assert 404
         Assert.IsInstanceOfType(respuesta2, typeof(NotFoundResult));
     }
@@ -365,7 +365,7 @@ public sealed class UsuariosControllerUnitTests
         IActionResult respuesta2 = _controller.Delete(1);
 
         // Assert 200
-        Assert.IsInstanceOfType(respuesta1, typeof(OkObjectResult));
+        Assert.IsInstanceOfType(respuesta1, typeof(OkResult));
         // Assert 404
         Assert.IsInstanceOfType(respuesta2, typeof(NotFoundResult));
     }
@@ -502,24 +502,23 @@ public sealed class UsuariosControllerUnitTests
 
     [TestMethod]
 
-    [DataRow("admin", "DemoLocal26!", null, typeof(BadRequestResult))]
-    [DataRow("admin", "DemoLocal26!", "ClaveSegu1!", typeof(BadRequestResult))]
-    [DataRow("admin", "DemoLocal26!", "clavesegur1!", typeof(BadRequestResult))]
-    [DataRow("admin", "DemoLocal26!", "CLAVESEGUR1!", typeof(BadRequestResult))]
-    [DataRow("admin", "DemoLocal26!", "ClaveSegura!", typeof(BadRequestResult))]
-    [DataRow("admin", "DemoLocal26!", "ClaveSegur12", typeof(BadRequestResult))]
-    [DataRow("admin", "DemoLocal26!", "", typeof(BadRequestResult))]
+    [DataRow("admin"    , "DemoLocal26!", null              , typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"    , "DemoLocal26!", "ClaveSegu1!"     , typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"    , "DemoLocal26!", "clavesegur1!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"    , "DemoLocal26!", "CLAVESEGUR1!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"    , "DemoLocal26!", "ClaveSegura!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"    , "DemoLocal26!", "ClaveSegur12"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"    , "DemoLocal26!", ""                , typeof(BadRequestResult), typeof(UnauthorizedResult))]
 
-    [DataRow("adminMalo", "DemoLocal26!", "DemoLocal27!", typeof(BadRequestResult))]
-    [DataRow("admin", "claveMala", "DemoLocal27!", typeof(BadRequestResult))]
-    [DataRow("", "DemoLocal26!", "DemoLocal27!", typeof(BadRequestResult))]
-    [DataRow("admin", "", "DemoLocal27!", typeof(BadRequestResult))]
-    [DataRow(null, "DemoLocal26!", "DemoLocal27!", typeof(BadRequestResult))]
-    [DataRow("admin", null, "DemoLocal27!", typeof(BadRequestResult))]
+    [DataRow("adminMalo", "DemoLocal26!", "DemoLocal27!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"    , "claveMala"   , "DemoLocal27!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow(""         , "DemoLocal26!", "DemoLocal27!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"    , ""            , "DemoLocal27!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow(null       , "DemoLocal26!", "DemoLocal27!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
+    [DataRow("admin"    , null          , "DemoLocal27!"    , typeof(BadRequestResult), typeof(UnauthorizedResult))]
 
-    [DataRow("admin", "DemoLocal26!", "DemoLocal27!", typeof(NoContentResult))]
-
-    public void Post_CambiarClave_DevuelveOk(string cuenta, string claveAtigua, string claveNueva, Type tipo)
+    [DataRow("admin"    , "DemoLocal26!", "DemoLocal27!"    , typeof(NoContentResult) , typeof(NoContentResult)   )]
+    public void Post_CambiarClave_DevuelveNoContentResultOBadRequest(string cuenta, string claveAtigua, string claveNueva, Type tipo, Type tipoCheck)
     {
         // Arrange
         // Al inicializar datos se crean dos usuarios con IDs 1 y 2
@@ -527,10 +526,12 @@ public sealed class UsuariosControllerUnitTests
         UsuariosController _nuevoUC = new UsuariosController();
 
         // Act
-        IActionResult respuesta = _controller.Post(cuenta, claveAtigua, claveNueva);
+        IActionResult respuesta1 = _nuevoUC.Post(cuenta, claveAtigua, claveNueva);
+        IActionResult respuesta2 = _nuevoUC.Post(cuenta, claveNueva);
 
-        // Assert 204
-        Assert.IsInstanceOfType(respuesta, tipo);
+        // Assert 204 / 400 / 401
+        Assert.IsInstanceOfType(respuesta1, tipo);
+        Assert.IsInstanceOfType(respuesta2, tipoCheck);
     }
 }
 
