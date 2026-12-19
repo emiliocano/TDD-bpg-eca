@@ -17,19 +17,19 @@ namespace TDD_bpg_eca.API.Controllers;
 
         [HttpGet]
         public IActionResult Get([FromQuery] bool? activos = null)
-//        public IActionResult Get([FromQuery] bool? activos = null)
         {
-//
-        List<Usuario> listaUsuarios;
-//        if (activos.HasValue)
-//        {
-//            listaUsuarios = _datos.Usuarios.Values
-//                .Where(u => u.Activa == activos).ToList();
-//        }
-//        else
-//        {
-            listaUsuarios = _datos.Usuarios.Values.ToList();
-//        }
+
+            List<Usuario> listaUsuarios;
+            if (activos.HasValue)
+            {
+                listaUsuarios = _datos.Usuarios.Values
+                    .Where(u => u.Activa == activos).ToList();
+            }
+            else
+            {
+                listaUsuarios = _datos.Usuarios.Values.ToList();
+            }
+
             return Ok(listaUsuarios);
         }
 

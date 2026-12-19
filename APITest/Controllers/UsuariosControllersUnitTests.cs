@@ -1,8 +1,9 @@
-using TDD_bpg_eca.API.Controllers;
 using BackEnd;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using TDD_bpg_eca.API.Controllers;
 using TPMP_bpg_eca.Nucleo.Modelo;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace TDD_bpg_eca.API.Controllers.Test;
 
@@ -106,6 +107,35 @@ public sealed class UsuariosControllerUnitTests
         // Assert 201
         Assert.IsNotNull(respuesta2);
         Assert.IsInstanceOfType(respuesta2, typeof(CreatedAtActionResult));
+    }
+
+    // =========================================================
+    // POST - CREAR USUARIO CON CONTRASEÑA NO VALIDA
+    // =========================================================
+
+
+
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow()]
+    [DataRow("ClaveSegu1!")]
+    [DataRow("clavesegur1!")]
+    [DataRow("CLAVESEGUR1!")]
+    [DataRow("ClaveSegura!")]
+    [DataRow("ClaveSegur12")]
+    [DataRow("")]
+
+    public void Post_Usuario_ClaveNoValida_DevuelveUnautorized(string clave)
+    {
+        // Arrange
+        // Mismos datos u id ok
+        Usuario nuevoUsuario = new Usuario(-1, "JoseGarcia", "Jose.G@usuarios.com", clave);
+
+        // Act
+        IActionResult respuesta = _controller.Post(nuevoUsuario);
+
+        // Assert 400 Bad Request
+        Assert.IsInstanceOfType(respuesta, typeof(UnauthorizedResult));
     }
 
     // =========================================================
@@ -224,12 +254,294 @@ public sealed class UsuariosControllerUnitTests
         Assert.IsInstanceOfType(respuesta, typeof(NotFoundResult));
     }
 
+    // =========================================================
+    // PUT - USUARIO
+    // =========================================================
+
+    [TestMethod]
+    public void Put_ModificaUsuario_DevuelveOk()
+    {
+        // Arrange
+        IActionResult r = _controller.Get(1);
+        Usuario us = (Usuario)((OkObjectResult)r).Value;
+        string cuenta = us.CuentaUsuario;
+        string nombre = "nombre_nuevo";
+        string apellido1 = "ap1_nuevo";
+        string apellido2 = "ap2_nuevo";
+        string Email = "email_nuevo@n.com";
+
+        us.Nombre = nombre;
+        us.PrimerApellidoUsuario = apellido1;
+        us.SegundoApellidoUsuario = apellido2;
+        us.EMail = Email;
+
+        // Act
+        IActionResult respuesta = _controller.Put(us);
+        r = _controller.Get(1);
+        Usuario us2 = (Usuario)((OkObjectResult)r).Value;
+
+        // Assert 200
+        Assert.IsInstanceOfType(respuesta, typeof(OkResult));
+        Assert.AreEqual(cuenta, us2.CuentaUsuario);
+        Assert.AreEqual(nombre, us2.Nombre);
+        Assert.AreEqual(apellido1, us2.PrimerApellidoUsuario);
+        Assert.AreEqual(apellido2, us2.SegundoApellidoUsuario);
+        Assert.AreEqual(Email, us2.EMail);
+
+    }
+
+    // =========================================================
+    // PUT - USUARIO INEXISTENTE
+    // =========================================================
+
+    [TestMethod]
+    public void Put_ModificaUsuario_DevuelveNotFound()
+    {
+        // Arrange
+        IActionResult r = _controller.Get(1);
+        Usuario us = (Usuario)((OkObjectResult)r).Value;
+
+        us.IdUsuario = 888;
+
+        // Act
+        IActionResult respuesta = _controller.Put(us);
+        r = _controller.Get(1);
+        Usuario us2 = (Usuario)((OkObjectResult)r).Value;
+
+        // Assert 404
+        Assert.IsInstanceOfType(respuesta, typeof(NotFoundResult));
+    }
+
+    // =========================================================
+    // DELETE - USUARIO NORMAL
+    // =========================================================
+
+    [TestMethod]
+    public void Delete_ModificaUsuario_DevuelveOk()
+    {
+        // Arrange
+        // Al inicializar datos se crean dos usuarios con IDs 1 y 2
+        UsuariosController _nuevoUC = new UsuariosController();
+
+        // Act
+        IActionResult respuesta = _controller.Delete(1);
+        IActionResult respuesta2 = _controller.Get(1);
+
+        // Assert 200
+        Assert.IsInstanceOfType(respuesta, typeof(OkObjectResult));
+        // Assert 404
+        Assert.IsInstanceOfType(respuesta2, typeof(NotFoundResult));
+    }
+
+    // =========================================================
+    // DELETE - USUARIO INEXISTENTE
+    // =========================================================
+
+    [TestMethod]
+    public void Delete_ModificaUsuarioInexistente_DevuelveNotFound()
+    {
+        // Arrange
+
+        // Act
+        IActionResult respuesta = _controller.Delete(999);
+
+        // Assert 404
+        Assert.IsInstanceOfType(respuesta, typeof(NotFoundResult));
+    }
+
+    // =========================================================
+    // DELETE - USUARIO DOS VECES
+    // =========================================================
+
+    [TestMethod]
+    public void Delete_ModificaUsuarioDosVeces_DevuelveNotFound()
+    {
+        // Arrange
+        // Al inicializar datos se crean dos usuarios con IDs 1 y 2
+        UsuariosController _nuevoUC = new UsuariosController();
+
+        // Act
+        IActionResult respuesta1 = _controller.Delete(1);
+        IActionResult respuesta2 = _controller.Delete(1);
+
+        // Assert 200
+        Assert.IsInstanceOfType(respuesta1, typeof(OkObjectResult));
+        // Assert 404
+        Assert.IsInstanceOfType(respuesta2, typeof(NotFoundResult));
+    }
+
+    // =========================================================
+    // POST - VALIDAR CREDENCIALES
+    // =========================================================
+
+    [TestMethod]
+    public void Post_ValidaCredenciales_DevuelveOk()
+    {
+        // Arrange
+        // Al inicializar datos se crean dos usuarios con IDs 1 y 2
+        // cuenta "admin", clave "DemoLocal26!"
+        UsuariosController _nuevoUC = new UsuariosController();
+        string cuenta = "admin";
+        string clave = "DemoLocal26!";
+
+        // Act
+        IActionResult respuesta = _controller.Post(cuenta, clave);
+
+        // Assert 204
+        Assert.IsInstanceOfType(respuesta, typeof(NoContentResult));
+    }
+
+    // =========================================================
+    // POST - VALIDAR CREDENCIALES ERRONEAS
+    // =========================================================
+
+    [TestMethod]
+    public void Post_ValidaCredencialesErroneas_DevuelveOk()
+    {
+        // Arrange
+        // Al inicializar datos se crean dos usuarios con IDs 1 y 2
+        // cuenta "admin", clave "DemoLocal26!"
+        UsuariosController _nuevoUC = new UsuariosController();
+        string cuenta = "admin";
+        string clave = "DemoLocal26!erronea";
+
+        // Act
+        IActionResult respuesta = _controller.Post(cuenta, clave);
+
+        // Assert 401
+        Assert.IsInstanceOfType(respuesta, typeof(UnauthorizedResult));
+    }
+
+    // =========================================================
+    // POST - VALIDAR CREDENCIALES ERRONEAS
+    // =========================================================
+
+    [TestMethod]
+    public void Post_ValidaCredencialesErroneas_DevuelveUnauthorized()
+    {
+        // Arrange
+        // Al inicializar datos se crean dos usuarios con IDs 1 y 2
+        // cuenta "admin", clave "DemoLocal26!"
+        UsuariosController _nuevoUC = new UsuariosController();
+        string cuenta = "admin";
+        string clave = "DemoLocal26!erronea";
+
+        // Act
+        IActionResult respuesta = _controller.Post(cuenta, clave);
+
+        // Assert 401
+        Assert.IsInstanceOfType(respuesta, typeof(UnauthorizedResult));
+    }
+
+    // =========================================================
+    // POST - VALIDAR CREDENCIALES USUARIO NO EXISTE
+    // =========================================================
+
+    [TestMethod]
+    public void Post_ValidaCredencialesUsuarioNoExiste_DevuelveUnauthrized()
+    {
+        // Arrange
+        // Al inicializar datos se crean dos usuarios con IDs 1 y 2
+        // cuenta "admin", clave "DemoLocal26!"
+        UsuariosController _nuevoUC = new UsuariosController();
+        string cuenta = "adminInexistente";
+        string clave = "DemoLocal26!";
+
+        // Act
+        IActionResult respuesta = _controller.Post(cuenta, clave);
+
+        // Assert 401
+        Assert.IsInstanceOfType(respuesta, typeof(UnauthorizedResult));
+    }
+
+    // =========================================================
+    // POST - VALIDAR CREDENCIALES USUARIO NULL
+    // =========================================================
+
+    [TestMethod]
+    public void Post_ValidaCredencialesUsuarioNull_DevuelveUnauthrized()
+    {
+        // Arrange
+        // Al inicializar datos se crean dos usuarios con IDs 1 y 2
+        // cuenta "admin", clave "DemoLocal26!"
+        UsuariosController _nuevoUC = new UsuariosController();
+        string cuenta = null;
+        string clave = "DemoLocal26!";
+
+        // Act
+        IActionResult respuesta = _controller.Post(cuenta, clave);
+
+        // Assert 401
+        Assert.IsInstanceOfType(respuesta, typeof(UnauthorizedResult));
+    }
+
+    // =========================================================
+    // POST - VALIDAR CREDENCIALES CLAVE NULL
+    // =========================================================
+
+    [TestMethod]
+    public void Post_ValidaCredencialesClaveNull_DevuelveUnauthrized()
+    {
+        // Arrange
+        // Al inicializar datos se crean dos usuarios con IDs 1 y 2
+        // cuenta "admin", clave "DemoLocal26!"
+        UsuariosController _nuevoUC = new UsuariosController();
+        string cuenta = "admin";
+        string clave = null;
+
+        // Act
+        IActionResult respuesta = _controller.Post(cuenta, clave);
+
+        // Assert 401
+        Assert.IsInstanceOfType(respuesta, typeof(UnauthorizedResult));
+    }
+
+    // =========================================================
+    // PATCH - CAMBIAR CLAVE
+    // =========================================================
+
+    [TestMethod]
+
+    [DataRow("admin", "DemoLocal26!", null, typeof(BadRequestResult))]
+    [DataRow("admin", "DemoLocal26!", "ClaveSegu1!", typeof(BadRequestResult))]
+    [DataRow("admin", "DemoLocal26!", "clavesegur1!", typeof(BadRequestResult))]
+    [DataRow("admin", "DemoLocal26!", "CLAVESEGUR1!", typeof(BadRequestResult))]
+    [DataRow("admin", "DemoLocal26!", "ClaveSegura!", typeof(BadRequestResult))]
+    [DataRow("admin", "DemoLocal26!", "ClaveSegur12", typeof(BadRequestResult))]
+    [DataRow("admin", "DemoLocal26!", "", typeof(BadRequestResult))]
+
+    [DataRow("adminMalo", "DemoLocal26!", "DemoLocal27!", typeof(BadRequestResult))]
+    [DataRow("admin", "claveMala", "DemoLocal27!", typeof(BadRequestResult))]
+    [DataRow("", "DemoLocal26!", "DemoLocal27!", typeof(BadRequestResult))]
+    [DataRow("admin", "", "DemoLocal27!", typeof(BadRequestResult))]
+    [DataRow(null, "DemoLocal26!", "DemoLocal27!", typeof(BadRequestResult))]
+    [DataRow("admin", null, "DemoLocal27!", typeof(BadRequestResult))]
+
+    [DataRow("admin", "DemoLocal26!", "DemoLocal27!", typeof(NoContentResult))]
+
+    public void Post_CambiarClave_DevuelveOk(string cuenta, string claveAtigua, string claveNueva, Type tipo)
+    {
+        // Arrange
+        // Al inicializar datos se crean dos usuarios con IDs 1 y 2
+        // cuenta "admin", clave "DemoLocal26!"
+        UsuariosController _nuevoUC = new UsuariosController();
+        string cuenta = "admin";
+        string claveAtigua = "DemoLocal26!";
+        string claveNueva  = "DemoLocal27!";
+
+        // Act
+        IActionResult respuesta = _controller.Post(cuenta, claveAtigua, claveNueva);
+
+        // Assert 204
+        Assert.IsInstanceOfType(respuesta, tipo);
+    }
 
 
-//TODO: PUT modificar usuario
-//TODO: DELETE modificar usuario
-//TODO: POST modificar usuario
-//TODO: PATCH modificar usuario
+
+
+    //TODO: DELETE modificar usuario
+    //TODO: POST modificar usuario
+    //TODO: PATCH modificar usuario
 
 }
 
